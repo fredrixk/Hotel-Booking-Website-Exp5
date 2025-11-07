@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5 - BMI & Currency</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #e6f7ff;
+            border: 1px solid #b3e0ff;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #0056b3;
+            text-align: center;
+            min-height: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Body Mass Index (BMI) Calculator</h2>
+        
+        <div class="form-group">
+            <label for="weight">Weight (kg):</label>
+            <input type="number" id="weight" placeholder="Enter weight in kg" oninput="calculateBMI()">
+        </div>
+
+        <div class="form-group">
+            <label for="height">Height (cm):</label>
+            <input type="number" id="height" placeholder="Enter height in cm" oninput="calculateBMI()">
+        </div>
+
+        <div id="bmiResult" class="result-box"></div>
+    </div>
+
+    <div class="container">
+        <h2>Currency Converter</h2>
+        
+        <div class="form-group">
+            <label for="amount">Amount:</label>
+            <input type="number" id="amount" placeholder="Enter amount" oninput="convertCurrency()">
+        </div>
+
+        <div class="form-group">
+            <label for="fromCurrency">From:</label>
+            <select id="fromCurrency" onchange="convertCurrency()">
+                <option value="USD">US Dollar (USD)</option>
+                <option value="INR">Indian Rupee (INR)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="JPY">Japanese Yen (JPY)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="toCurrency">To:</label>
+            <select id="toCurrency" onchange="convertCurrency()">
+                <option value="INR">Indian Rupee (INR)</option>
+                <option value="USD">US Dollar (USD)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="JPY">Japanese Yen (JPY)</option>
+            </select>
+        </div>
+
+        <div id="currencyResult" class="result-box"></div>
+    </div>
+
+    <script>
+        /**
+         * Question 2: BMI Calculator
+         * This function is triggered oninput for either field.
+         */
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const heightCm = parseFloat(document.getElementById('height').value);
+            const resultDiv = document.getElementById('bmiResult');
+
+            if (weight > 0 && heightCm > 0) {
+                // Convert height from cm to meters 
+                const heightM = heightCm / 100;
+                
+                // Calculate BMI 
+                const bmi = weight / (heightM * heightM);
+                
+                let status = "";
+                // Determine status based on PDF criteria
+                if (bmi < 18) {
+                    status = "Underweight"; // [cite: 142]
+                } else if (bmi >= 18 && bmi < 25) {
+                    status = "Normal"; // [cite: 143]
+                } else if (bmi >= 25 && bmi < 30) {
+                    status = "Overweight"; // [cite: 144]
+                } else { // bmi >= 30
+                    status = "Obese"; // [cite: 144]
+                }
+                
+                resultDiv.innerHTML = `Your BMI: ${bmi.toFixed(2)}<br>Status: ${status}`;
+            } else {
+                resultDiv.innerHTML = ""; // Clear result if inputs are invalid
+            }
+        }
+
+        /**
+         * Question 3: Currency Converter
+         * This function is triggered oninput for amount or onchange for dropdowns.
+         */
+        function convertCurrency() {
+            // Simple conversion rates relative to 1 USD
+            const conversionRates = {
+                "USD": 1,
+                "INR": 83.50,
+                "EUR": 0.92,
+                "JPY": 154.60
+            };
+
+            const amount = parseFloat(document.getElementById('amount').value);
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            const resultDiv = document.getElementById('currencyResult');
+
+            if (amount > 0) {
+                // 1. Convert the 'from' amount to USD (base currency)
+                const amountInUSD = amount / conversionRates[fromCurrency];
+                
+                // 2. Convert the USD amount to the 'to' currency
+                const convertedAmount = amountInUSD * conversionRates[toCurrency];
+                
+                resultDiv.innerHTML = `Converted Amount: ${convertedAmount.toFixed(2)} ${toCurrency}`;
+            } else {
+                resultDiv.innerHTML = ""; // Clear result if input is invalid
+            }
+        }
+    </script>
+
+</body>
+</html>
